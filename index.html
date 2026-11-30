@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>Midway of the Hollow — Chapter I</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2305060a'/%3E%3Ccircle cx='32' cy='26' r='12' fill='none' stroke='%23d9a94a' stroke-width='3'/%3E%3Cpath d='M32 38v14M22 52h20' stroke='%23d9a94a' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app"></div>
+
+<div id="hud">
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <div class="scan"></div>
+  <div id="dread"></div>
+  <div id="objective"><span class="lbl">OBJECTIVE</span><span id="objText">…</span></div>
+  <div id="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="prompt"></div>
+  <div id="subtitle"></div>
+  <div id="toast"></div>
+  <div id="reachHud">
+    <div class="row" id="tipRow"><span class="k">TIP</span><span id="tipName">HOOK</span><span class="hint">[Q] swap</span></div>
+    <div class="meter" id="chargeRow"><span class="k">CHARGE</span><div class="bar"><i id="chargeBar"></i></div></div>
+    <div class="meter" id="noiseRow"><span class="k">NOISE</span><div class="bar noise"><i id="noiseBar"></i></div></div>
+    <div class="meter" id="stamRow"><span class="k">STAMINA</span><div class="bar stam"><i id="stamBar"></i></div></div>
+  </div>
+  <div id="hideHud">
+    <div class="slats"></div>
+    <div class="hideInfo">HIDDEN &nbsp;·&nbsp; [E] step out &nbsp;·&nbsp; [SPACE] hold your breath</div>
+    <div class="hideMeters">
+      <div class="meter"><span class="k">BREATH</span><div class="bar"><i id="breathBar"></i></div></div>
+      <div class="meter"><span class="k">NOTICED</span><div class="bar noise"><i id="suspBar"></i></div></div>
+    </div>
+  </div>
+  <div id="zoneCard"><span id="zoneName"></span></div>
+  <button id="fsBtn" title="Fullscreen">⛶</button>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="touchBtns">
+    <button id="tbUse">USE</button>
+    <button id="tbReach">REACH</button>
+    <button id="tbTip">TIP</button>
+    <button id="tbLamp">LAMP</button>
+    <button id="tbThrow">THROW</button>
+  </div>
+  <div id="saveDot">PROGRESS SAVED</div>
+  <div id="boltHud">BOLTS <b id="boltCount">2</b> &nbsp;·&nbsp; [G] THROW</div>
+  <div id="keys">WASD move · SHIFT run · CTRL crouch · E use · LMB reach · G throw · Q tip · F lamp · ESC pause · M mute</div>
+</div>
+
+<!-- ============ TERMS ============ -->
+<div id="terms" class="screen show">
+  <div class="termsBox" id="termsBox">
+    <div class="preTitle">GRIMSBY'S PLEASURE PIER · BEFORE YOU ENTER</div>
+    <h2>TERMS &amp; NOTICE</h2>
+    <div class="termsScroll">
+      <p><b>1. An original game.</b> Every location, character, puzzle and line of story in this game was created for this project. All content and code are original work — nothing here is copied from, or based on, any other game. All rights reserved by the author.</p>
+      <p><b>2. Horror content.</b> The game contains flashing lights, sudden loud sounds, darkness, and jump-scare style moments. It is not recommended if you are sensitive to flashing images (photosensitive epilepsy), if you are very young, or if you are prone to anxiety from horror content. You can close the tab at any time.</p>
+      <p><b>3. Runs on your device.</b> Everything runs in your browser — no server, no account, nothing collected and nothing sent anywhere.</p>
+      <p><b>4. Saving.</b> Progress is saved in your browser on this device — site, difficulty, position and puzzles. It never leaves your device. Clearing your browser's site data deletes it, and some views (private mode, chat or file previews) cannot save at all.</p>
+      <p><b>5. Best played with sound</b>, in landscape, with headphones. Sound is a gameplay mechanic: the creature hunts by noise.</p>
+      <p><b>6. Provided as is.</b> No warranty of any kind. Play at your own risk and take breaks.</p>
+      <p class="termsFine">By continuing you confirm that you have read this notice and accept these terms.</p>
+    </div>
+    <button id="acceptBtn" class="big">I ACCEPT — CONTINUE</button>
+    <button id="declineBtn" class="ghost">I DO NOT ACCEPT</button>
+  </div>
+</div>
+
+<!-- ============ ROTATE (mobile) ============ -->
+<div id="rotate" class="modal">
+  <div class="rotBox">
+    <div class="phoneIcon"><span></span></div>
+    <h2>ROTATE YOUR PHONE</h2>
+    <p>Turn your phone sideways — <b>landscape</b> — to play.<br>The pier is wide. So is the thing in it.</p>
+  </div>
+</div>
+
+<!-- ============ RESUME ============ -->
+<div id="resume" class="screen">
+  <div class="resumeBox">
+    <div class="preTitle">A SAVED RUN WAS FOUND ON THIS DEVICE</div>
+    <h2>CONTINUE?</h2>
+    <div id="resumeInfo" class="resumeInfo">…</div>
+    <button id="contBtn" class="big">CONTINUE WHERE YOU LEFT OFF</button>
+    <button id="newBtn" class="ghost">START A NEW GAME</button>
+  </div>
+</div>
+
+<!-- ============ TITLE ============ -->
+<div id="menu" class="screen">
+  <div class="menuInner">
+    <div class="saveWarn" id="saveWarn">
+      <span id="saveWarnHow">Your progress cannot be saved right now — something is stopping this browser from storing data. Open the game in a normal browser tab to keep your progress.</span>
+    </div>
+    <div class="preTitle" id="sitePre">GRIMSBY'S PLEASURE PIER · EST. 1911 · CLOSED AFTER THE FIRE</div>
+    <h1>MIDWAY<span>of the</span>HOLLOW</h1>
+    <div class="tag">CHAPTER I — THE THING THAT HUNTS BY SOUND</div>
+    <p class="blurb" id="siteBlurb">The pier has been shut for thirty-eight years. Last week a letter arrived in your old toolbox, in your old handwriting, telling you to come back and switch the lights off.<br><br>
+      Something down there is still playing the organ. It stops when you stop moving.</p>
+    <div class="picker">
+      <div class="pickRow">
+        <span class="pickLbl">SITE</span>
+        <div class="chips" id="mapChips">
+          <button class="chip on" data-map="pier">GRIMSBY'S PIER</button>
+          <button class="chip" data-map="metro">METRO · VASHTI</button>
+          <button class="chip" data-map="house">MARROW HOUSE</button>
+          <button class="chip" data-map="city">NEW KESTREL</button>
+        </div>
+      </div>
+      <div class="pickRow">
+        <span class="pickLbl">DIFFICULTY</span>
+        <div class="chips" id="diffChips">
+          <button class="chip" data-diff="easy">EASY</button>
+          <button class="chip on" data-diff="normal">NORMAL</button>
+          <button class="chip" data-diff="hard">NIGHTMARE</button>
+        </div>
+      </div>
+      <div class="pickRow">
+        <span class="pickLbl">RULES</span>
+        <div class="chips" id="modChips">
+          <button class="chip on" data-mod="none">NONE</button>
+          <button class="chip" data-mod="nolamp">NO LAMP</button>
+          <button class="chip" data-mod="quiet">QUIET FEET</button>
+          <button class="chip" data-mod="nohide">NO HIDING</button>
+        </div>
+      </div>
+      <div class="diffDesc" id="modDesc">Standard run.</div>
+      <div class="siteTag" id="bestLine">BEST ON THIS SITE · no run yet</div>
+    </div>
+    <button id="startBtn" class="big">ENTER THE PIER</button>
+    <button id="howBtn" class="ghost">HOW TO PLAY</button>
+    <div class="ctrlGrid desktopOnly">
+      <div><b>WASD</b> move</div><div><b>MOUSE</b> look</div>
+      <div><b>SHIFT</b> run (loud)</div><div><b>CTRL</b> crouch (quiet)</div>
+      <div><b>E</b> interact</div><div><b>LMB</b> use the Reach</div>
+      <div><b>Q</b> swap hook / spark</div><div><b>F</b> wrist lamp</div>
+    </div>
+    <div class="ctrlGrid touchOnly">
+      <div><b>LEFT STICK</b> move</div><div><b>DRAG</b> right side to look</div>
+      <div><b>REACH</b> use the arm</div><div><b>USE</b> interact</div>
+      <div><b>TIP</b> hook / spark</div><div><b>LAMP</b> flashlight</div>
+    </div>
+    <div class="warn">Headphones recommended. Contains flashing lights and sudden sounds.</div>
+    <div class="stamp">v2.0 · <span id="build">build</span></div>
+  </div>
+</div>
+
+<!-- ============ KEYPAD ============ -->
+<div id="keypad" class="modal">
+  <div class="padBox">
+    <div class="padTop">BRASS KEYPAD · GATE IV</div>
+    <div id="codeDisplay">_ _ _ _</div>
+    <div class="padGrid">
+      <button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button>
+      <button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button>
+      <button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button>
+      <button class="wide" data-d="0">0</button>
+    </div>
+    <button id="padClose" class="ghost">STEP AWAY</button>
+  </div>
+</div>
+
+<!-- ============ POSTER ============ -->
+<div id="poster" class="modal">
+  <div class="posterBox">
+    <div class="pRoman" id="posterRoman">I</div>
+    <div class="pTitle" id="posterTitle">THE FIRE</div>
+    <div class="pDigit" id="posterDigit">7</div>
+    <div class="pBody" id="posterBody">started at 9</div>
+    <button id="posterClose" class="ghost">PUT IT BACK</button>
+  </div>
+</div>
+
+<!-- ============ PAUSE ============ -->
+<div id="pause" class="modal">
+  <div class="pauseBox">
+    <h2>PAUSED</h2>
+    <div class="ctrlGrid small">
+      <div><b>WASD</b> move</div><div><b>SHIFT</b> run</div>
+      <div><b>CTRL</b> crouch</div><div><b>E</b> interact</div>
+      <div><b>LMB</b> Reach</div><div><b>Q</b> swap tip</div>
+      <div><b>F</b> lamp</div><div><b>M</b> mute</div>
+    </div>
+    <button id="resumeBtn" class="big">RESUME</button>
+    <button id="howBtn2" class="ghost">HOW TO PLAY</button>
+    <button id="fsBtn2" class="ghost">TOGGLE FULLSCREEN</button>
+    <button id="restartBtn" class="ghost">START OVER</button>
+  </div>
+</div>
+
+<!-- ============ END ============ -->
+<div id="end" class="modal">
+  <div class="endBox">
+    <div class="preTitle">CHAPTER I · COMPLETE</div>
+    <h2>THE LAUNCH CAST OFF</h2>
+    <p>The engine coughed, caught, and the pier slid away into the fog. Behind you the organ played one long, wrong chord — then nothing.<br><br>
+      On the seat beside you is a brass key you did not bring aboard. It is warm.</p>
+    <div id="endStats" class="stats"></div>
+    <button id="againBtn" class="big">PLAY AGAIN</button>
+    <div class="stamp">Midway of the Hollow · v2.0</div>
+  </div>
+</div>
+
+<div id="fade"></div>
+
+<!-- ============ HOW TO PLAY ============ -->
+<div id="howto" class="modal">
+  <div class="howBox">
+    <div class="preTitle">EVERY CONTROL, BOTH WAYS</div>
+    <h2>HOW TO PLAY</h2>
+    <div class="howGrid">
+      <div class="howCol">
+        <h3>PC / LAPTOP</h3>
+        <ul>
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>walk</span></li>
+          <li><kbd>Mouse</kbd><span>look around</span></li>
+          <li><kbd>Shift</kbd><span>sprint — fast, but very loud</span></li>
+          <li><kbd>Ctrl</kbd> / <kbd>C</kbd><span>crouch — quietest movement</span></li>
+          <li><kbd>Space</kbd><span>jump · hold breath in a locker</span></li>
+          <li><kbd>E</kbd><span>use something / hide in a locker</span></li>
+          <li><kbd>Left Click</kbd><span>fire the Reach (grab · grapple · charge)</span></li>
+          <li><kbd>Right Click</kbd> / <kbd>Q</kbd><span>swap tip — Hook ↔ Spark</span></li>
+          <li><kbd>F</kbd><span>wrist lamp on / off</span></li>
+          <li><kbd>G</kbd><span>throw a bolt to distract it</span></li>
+          <li><kbd>Esc</kbd><span>pause</span> &nbsp; <kbd>M</kbd><span>mute</span></li>
+        </ul>
+      </div>
+      <div class="howCol">
+        <h3>PHONE / TABLET</h3>
+        <ul>
+          <li><kbd>Left stick</kbd><span>walk</span></li>
+          <li><kbd>Right side drag</kbd><span>look around</span></li>
+          <li><kbd>REACH</kbd><span>fire the Reach (grab · grapple · charge)</span></li>
+          <li><kbd>USE</kbd><span>use something / hide in a locker</span></li>
+          <li><kbd>TIP</kbd><span>swap Hook ↔ Spark</span></li>
+          <li><kbd>LAMP</kbd><span>wrist lamp on / off</span></li>
+          <li><kbd>THROW</kbd><span>throw a bolt — count is on the button</span></li>
+          <li><kbd>⛶</kbd><span>fullscreen (top right corner)</span></li>
+          <li><kbd>Rotate</kbd><span>play in landscape</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="howNotes">
+      <p><b>The one rule:</b> the Calliope hunts by <b>sound</b>. Run and it will come. Walk softly.</p>
+      <p><b>Lockers:</b> once inside, <b>hold your breath</b> (Space / hold on screen). The longer it stays close, the higher your NOTICED bar climbs.</p>
+      <p><b>Charge:</b> draw power from a coil with the Spark tip (Q / TIP), then fire it into a socket.</p>
+      <p><b>Bolts:</b> if it is close, throw one — it will go to the noise, not to you.</p>
+    </div>
+    <button id="howClose" class="big">GOT IT</button>
+  </div>
+</div>
+<div id="flash"></div>
+<div id="jump"></div>
+
+<script>window.__BUILD__ = "v2.0 · multi-file";</script>
+<script src="vendor/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/fullscreen.js"></script>
+<script src="js/save.js"></script>
+<script src="js/tension.js"></script>
+<script src="js/sites.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/villain.js"></script>
+</body>
+</html>
